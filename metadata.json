@@ -1,0 +1,6 @@
+{
+  "name": "ماسح التمارين",
+  "description": "حوّل صور التمارين إلى صفحات واضحة بخلفية بيضاء، ثم اجمعها في ملف PDF جاهز للطباعة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

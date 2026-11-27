@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b72">
+<title>ماسح التمارين الذكي</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--navy:#123b72;--blue:#2563eb;--bg:#f3f6fb;--ink:#17243a;--muted:#64748b;--line:#dce5f0;--red:#dc2626;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px 12px 32px}
+.app{max-width:720px;margin:auto}.hero{background:linear-gradient(135deg,#123b72,#2563eb);color:white;border-radius:22px;padding:22px 18px;margin-bottom:14px;box-shadow:0 10px 25px #123b7222}
+.hero h1{font-size:23px;margin:0 0 6px}.hero p{margin:0;color:#e4efff;font-size:13px;line-height:1.7}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 4px 14px #102a4a08}
+h2{font-size:16px;margin:0 0 12px}.sub{font-size:12px;color:var(--muted);line-height:1.7;margin:-6px 0 12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:13px 10px;font-size:14px;font-weight:750;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--blue);color:white}.secondary{background:#eaf0f8;color:#17365f}.green{background:#087f70;color:white}.red{background:#dc2626;color:white}.lightred{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}.small{padding:8px 11px;min-height:36px;font-size:12px}
+input[type=file]{display:none}.apirow{display:flex;gap:8px;align-items:center}.apirow select{min-width:0;flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.field{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin:5px 0 9px;background:white}.ltr{direction:ltr;text-align:left}
+.keyform{display:none;margin-top:10px;padding:12px;background:#f7f9fc;border-radius:12px;border:1px solid var(--line)}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.badge{font-size:11px;padding:5px 9px;border-radius:20px;background:#eaf2ff;color:#1d4ed8;font-weight:700}
+.notice{font-size:12px;line-height:1.7;color:#8a4b10;background:#fff8e8;border:1px solid #f5dfae;border-radius:11px;padding:10px;margin-top:10px}
+.status{font-size:13px;font-weight:650;min-height:20px;margin:8px 0;color:var(--red);overflow-wrap:anywhere}.success{color:var(--green)}
+.progress{height:8px;background:#e8eef6;border-radius:20px;overflow:hidden;margin:9px 0}.bar{height:100%;width:0;background:#2563eb;transition:width .2s}
+.pageshead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.page{border:1px solid var(--line);border-radius:12px;padding:7px;background:#fff;min-width:0}.page img{width:100%;height:160px;object-fit:contain;background:#f8fafc;border-radius:8px}.pagefoot{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;margin-top:7px}.pagefoot button{border:0;background:#fff1f2;color:#be123c;border-radius:7px;padding:6px 8px;font-weight:700}
+.empty{border:1px dashed #cbd5e1;border-radius:12px;padding:22px;text-align:center;color:#718096;font-size:13px;grid-column:1/-1}
+.spinner{display:none;text-align:center;color:#2563eb;font-size:13px;font-weight:700;padding:10px}
+.footer{text-align:center;color:#94a3b8;font-size:11px;padding:8px}
+@media(max-width:380px){.actions{grid-template-columns:1fr}.hero h1{font-size:20px}.page img{height:130px}}
+@media print{body *{visibility:hidden!important}#printArea,#printArea *{visibility:visible!important}#printArea{position:absolute;inset:0;width:100%;background:white}.printpage{height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always}.printpage:last-child{page-break-after:auto}.printpage img{max-width:100%;max-height:100%;object-fit:contain}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="hero"><h1>📚 ماسح التمارين الذكي</h1><p>حوّل صور التمارين إلى صفحات واضحة بخلفية بيضاء، ثم اجمعها في ملف PDF جاهز للطباعة.</p></header>
+
+<section class="card">
+<h2>🔑 إعداد Gemini AI</h2>
+<p class="sub">أضف مفتاح Gemini API لتشغيل تنظيف الصور. يمكنك حفظ أكثر من مفتاح والتبديل بينها.</p>
+<div class="apirow"><select id="keySelect" aria-label="اختيار المفتاح"></select><button class="btn secondary small" id="editBtn" type="button">تعديل</button><button class="btn lightred small" id="delBtn" type="button">حذف</button></div>
+<div class="row" style="margin-top:9px"><button class="btn secondary small" id="addBtn" type="button">＋ إضافة مفتاح</button><span class="badge" id="keyBadge">لا يوجد مفتاح نشط</span></div>
+<div class="keyform" id="keyForm"><input class="field" id="keyLabel" placeholder="اسم المفتاح (مثال: المفتاح الأول)"><input class="field ltr" id="keyValue" type="password" autocomplete="off" placeholder="Gemini API Key"><div class="row"><button class="btn primary small" id="saveKey" type="button">حفظ وتفعيل</button><button class="btn secondary small" id="testKey" type="button">اختبار المفتاح</button><button class="btn secondary small" id="cancelKey" type="button">إلغاء</button></div></div>
+<div class="notice">تنبيه خصوصية: الصور تُرسل إلى خدمة Gemini لمعالجتها. مفاتيح API محفوظة محلياً على هذا الجهاز في المتصفح؛ لا تشاركها مع أحد، ولا تنشر هذا الملف بمفتاحك داخله. قد يتطلب نموذج الصور تفعيل الفوترة حسب إعدادات وحصة مشروع Google.</div>
+</section>
+
+<section class="card">
+<h2>📷 أضف صور التمارين</h2>
+<p class="sub">اختر الطريقة التي تناسبك: صوّر الورقة بالكاميرا مباشرة أو اختر صورة/عدة صور محفوظة في هاتفك.</p>
+<div class="actions">
+<button class="btn primary" id="cameraBtn" type="button">📷 تصوير بالكاميرا</button>
+<button class="btn secondary" id="galleryBtn" type="button">🖼️ اختيار من الهاتف</button>
+<input id="cameraInput" type="file" accept="image/*" capture="environment">
+<input id="galleryInput" type="file" accept="image/*" multiple>
+</div>
+<div class="spinner" id="spinner">⏳ <span id="spinText">جاري تجهيز الصور...</span><div class="progress"><div class="bar" id="progressBar"></div></div></div>
+<div class="status" id="status"></div>
+</section>
+
+<section class="card">
+<div class="pageshead"><h2 style="margin:0">📄 الصفحات الجاهزة <span class="badge" id="count">0</span></h2><button class="btn lightred small" id="clearBtn" type="button" disabled>مسح الكل</button></div>
+<div class="pages" id="pages"><div class="empty">لم تُضف أي صفحة بعد. صوّر ورقة أو اختر صورة من هاتفك.</div></div>
+<div class="actions" style="margin-top:13px">
+<button class="btn red" id="pdfBtn" type="button" disabled>📄 إنشاء PDF</button>
+<button class="btn green" id="printBtn" type="button" disabled>🖨️ طباعة</button>
+</div>
+</section>
+<div class="footer">ماسح التمارين الذكي · يعمل على الهاتف والكمبيوتر</div>
+</main>
+<div id="printArea"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const KEY_LIST='worksheet_gemini_keys_v2',ACTIVE='worksheet_gemini_active_v2';
+const GEMINI_MODEL='gemini-nano-banana-2.1';
+const GEMINI_URL='https://generativelanguage.googleapis.com/v1beta/interactions';
+let keys=[],activeId=null,editingId=null,pages=[],busy=false;
+function loadKeys(){try{keys=JSON.parse(localStorage.getItem(KEY_LIST)||'[]');if(!Array.isArray(keys))keys=[]}catch{keys=[]}activeId=localStorage.getItem(ACTIVE);if(!keys.some(k=>k.id===activeId))activeId=keys[0]?.id||null}
+function persist(){localStorage.setItem(KEY_LIST,JSON.stringify(keys));activeId?localStorage.setItem(ACTIVE,activeId):localStorage.removeItem(ACTIVE)}
+function active(){return keys.find(k=>k.id===activeId)}
+function mask(s){return s&&s.length>9?s.slice(0,4)+'••••'+s.slice(-4):'مفتاح محفوظ'}
+function renderKeys(){const s=$('keySelect');s.innerHTML='';if(!keys.length){s.add(new Option('لا توجد مفاتيح API',''));}else keys.forEach(k=>s.add(new Option((k.label||'مفتاح')+' ('+mask(k.key)+')',k.id)));s.value=activeId||'';$('keyBadge').textContent=active()?'نشط: '+(active().label||'مفتاح'):'لا يوجد مفتاح نشط';$('editBtn').disabled=!active();$('delBtn').disabled=!active()}
+function openKey(id){editingId=id||null;let k=active();$('keyLabel').value=k?.label||('مفتاح '+(keys.length+1));$('keyValue').value=k?.key||'';$('keyForm').style.display='block'}
+function closeKey(){$('keyForm').style.display='none';editingId=null}
+$('addBtn').onclick=()=>openKey(null);$('editBtn').onclick=()=>openKey(activeId);$('cancelKey').onclick=closeKey;
+$('saveKey').onclick=()=>{let key=$('keyValue').value.trim(),label=$('keyLabel').value.trim();if(!key){message('أدخل مفتاح Gemini API أولاً');return}if(editingId){let k=keys.find(x=>x.id===editingId);if(k){k.key=key;k.label=label||'مفتاح';activeId=k.id}}else{let k={id:'k_'+Date.now(),key,label:label||'مفتاح '+(keys.length+1)};keys.push(k);activeId=k.id}persist();renderKeys();closeKey();message('تم حفظ المفتاح وتفعيله','ok')};
+$('testKey').onclick=async()=>{const key=$('keyValue').value.trim()||active()?.key;if(!key){message('أدخل مفتاح API أولاً');return}const b=$('testKey');b.disabled=true;b.textContent='جار الاختبار...';try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?key='+encodeURIComponent(key));const j=await r.json();if(!r.ok)throw Error(j.error?.message||('HTTP '+r.status));if(!Array.isArray(j.models))throw Error('لم تُرجع Google قائمة النماذج');message('المفتاح مقبول من Google. اضغط «حفظ وتفعيل» ثم جرّب صورة.','ok')}catch(e){message('فشل الاختبار: '+friendlyError(e.message))}finally{b.disabled=false;b.textContent='اختبار المفتاح'}};
+$('keySelect').onchange=e=>{activeId=e.target.value||null;persist();renderKeys()};
+$('delBtn').onclick=()=>{if(!active())return;if(!confirm('هل تريد حذف المفتاح المحدد؟'))return;keys=keys.filter(k=>k.id!==activeId);activeId=keys[0]?.id||null;persist();renderKeys();message('تم حذف المفتاح')};
+function message(t,kind=''){ $('status').textContent=t;$('status').className='status '+(kind==='ok'?'success':'')}
+function friendlyError(s){if(/API key not valid|invalid.*key/i.test(s))return 'مفتاح API غير صحيح. راجع المفتاح في Google AI Studio.';if(/PERMISSION_DENIED|permission/i.test(s))return 'المفتاح لا يملك الصلاحية المطلوبة أو إعدادات المشروع تمنع الاتصال.';if(/billing|paid|quota|RESOURCE_EXHAUSTED/i.test(s))return 'تم بلوغ الحصة أو يلزم تفعيل الفوترة لهذا النموذج في مشروع Google.';if(/not found|NOT_FOUND|404/i.test(s))return 'النموذج غير متاح لهذا المفتاح أو لهذا المشروع.';if(/Failed to fetch|NetworkError|Load failed/i.test(s))return 'تعذّر الاتصال بخادم Google. افتح التطبيق عبر رابط HTTPS بدلاً من content://، وتأكد من الإنترنت.';return s}
+function setBusy(v){busy=v;$('spinner').style.display=v?'block':'none';$('pdfBtn').disabled=v||!pages.length;$('printBtn').disabled=v||!pages.length;$('cameraInput').disabled=v;$('galleryInput').disabled=v;$('cameraBtn').disabled=v;$('galleryBtn').disabled=v}
+$('cameraBtn').onclick=()=>{if(!busy)$('cameraInput').click()};
+$('galleryBtn').onclick=()=>{if(!busy)$('galleryInput').click()};
+$('cameraInput').onchange=e=>{let f=e.target.files?.[0];e.target.value='';if(f)processFiles([f])};
+$('galleryInput').onchange=e=>{let fs=Array.from(e.target.files||[]);e.target.value='';if(fs.length)processFiles(fs)};
+async function fileToBase64(file,maxWidth=1800){if(!file||(!file.type.startsWith('image/')&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name||'')))throw Error('الملف المحدد ليس صورة مدعومة');let data=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(Error('تعذرت قراءة الصورة من الهاتف'));r.readAsDataURL(file)});let img;try{img=await loadImage(data)}catch{throw Error('تعذر فتح الصورة. إذا كانت بصيغة HEIC، حوّلها إلى JPG ثم أعد المحاولة.')}let w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)throw Error('الصورة فارغة أو غير صالحة');if(w>maxWidth){h=Math.round(h*maxWidth/w);w=maxWidth}let c=document.createElement('canvas');c.width=w;c.height=h;let ctx=c.getContext('2d');if(!ctx)throw Error('المتصفح لا يدعم تجهيز الصور');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);return c.toDataURL('image/jpeg',.9).split(',')[1]}
+function loadImage(src){return new Promise((res,rej)=>{let i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(Error('تعذر فتح الصورة'));i.src=src})}
+async function processFiles(files){let k=active();if(!k?.key){message('أضف أو اختر مفتاح Gemini API أولاً');return}message('');setBusy(true);let done=0;let errors=[];
+try{for(let i=0;i<files.length;i++){ $('spinText').textContent=`جاري تنظيف الصورة ${i+1} من ${files.length}...`; $('progressBar').style.width=Math.round(i/files.length*100)+'%';
+try{let base64=await fileToBase64(files[i]);let prompt='Create a faithful, clean, flat document scan of this worksheet. Preserve every original Arabic word, letter, diacritic, number, table, answer, line and diagram exactly. Do not rewrite, translate, invent, remove or rearrange content. Correct perspective, remove shadows and background, make the paper pure white and the original printing crisp dark black. Keep the full page and all content inside the image. Return only the cleaned image.';
+let response;try{response=await fetch(GEMINI_URL,{method:'POST',mode:'cors',cache:'no-store',headers:{'Content-Type':'application/json','x-goog-api-key':k.key,'Api-Revision':'2026-05-20'},body:JSON.stringify({model:GEMINI_MODEL,input:[{type:'text',text:prompt},{type:'image',mime_type:'image/jpeg',data:base64}],response_format:[{type:'image'}]})})}catch(netErr){if(netErr.name==='AbortError')throw Error('انتهت مهلة الاتصال. تحقق من الإنترنت وأعد المحاولة.');throw Error('تعذّر الاتصال بخادم Google (Failed to fetch). غالباً المتصفح منع الاتصال لأن التطبيق مفتوح من content://. افتح نسخة التطبيق من رابط HTTPS، أو جرّب شبكة أخرى.')} 
+let result;try{result=await response.json()}catch{throw Error('استجابة غير مفهومة من خادم Gemini')};if(!response.ok){let detail=result.error?.message||result.message||('HTTP '+response.status);throw Error(friendlyError(detail))}
+let imageData=result.output_image?.data;let mime=result.output_image?.mime_type||'image/png';if(!imageData&&Array.isArray(result.steps)){for(const step of result.steps){if(step.type==='model_output'&&Array.isArray(step.content)){const item=step.content.find(x=>x.type==='image'&&x.data);if(item){imageData=item.data;mime=item.mime_type||mime;break}}}}if(!imageData)throw Error('Gemini لم يُرجع صورة. تأكد من أن المفتاح يسمح بنموذج الصور وأن الحصة متاحة.');
+let url='data:'+mime+';base64,'+imageData;let im=await loadImage(url);pages.push({url,width:im.naturalWidth||im.width,height:im.naturalHeight||im.height});renderPages();done++
+}catch(err){errors.push('الصورة '+(i+1)+': '+err.message)}}}
+finally{$('progressBar').style.width='100%';setBusy(false);if(done&&errors.length)message('تم تنظيف '+done+' صورة، وتعذّر تنظيف '+errors.length+'. '+errors.join(' | '),'');else if(done)message('تم تنظيف '+done+' صورة بنجاح','ok');else if(errors.length)message('لم تنجح معالجة الصور: '+errors.join(' | '))}}
+function renderPages(){$('count').textContent=pages.length;$('clearBtn').disabled=!pages.length;$('pdfBtn').disabled=busy||!pages.length;$('printBtn').disabled=busy||!pages.length;let root=$('pages');root.innerHTML='';if(!pages.length){root.innerHTML='<div class="empty">لا توجد صفحات بعد.</div>';return}pages.forEach((p,i)=>{let d=document.createElement('div');d.className='page';let im=document.createElement('img');im.src=p.url;im.alt='الصفحة '+(i+1);let foot=document.createElement('div');foot.className='pagefoot';let span=document.createElement('span');span.textContent='صفحة '+(i+1);let del=document.createElement('button');del.textContent='حذف';del.onclick=()=>{pages.splice(i,1);renderPages()};foot.append(span,del);d.append(im,foot);root.append(d)})}
+$('clearBtn').onclick=()=>{if(confirm('مسح جميع الصفحات؟')){pages=[];renderPages();message('تم مسح الصفحات')}};
+$('pdfBtn').onclick=async()=>{if(!pages.length)return;try{const {jsPDF}=window.jspdf;let pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight(),m=7;for(let i=0;i<pages.length;i++){if(i)pdf.addPage();let p=pages[i],r=Math.min((pw-2*m)/p.width,(ph-2*m)/p.height),w=p.width*r,h=p.height*r;pdf.addImage(p.url,'JPEG',(pw-w)/2,(ph-h)/2,w,h)}pdf.save('تمارين_منظفة.pdf');message('تم إنشاء ملف PDF','ok')}catch(e){message('تعذر إنشاء PDF: '+e.message)}};
+$('printBtn').onclick=()=>{let a=$('printArea');a.innerHTML=pages.map((p,i)=>`<div class="printpage"><img src="${p.url}" alt="صفحة ${i+1}"></div>`).join('');window.print()};
+loadKeys();renderKeys();renderPages();
+</script>
+</body></html>
